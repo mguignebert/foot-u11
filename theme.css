@@ -1,0 +1,182 @@
+/* « Mes 3 clubs » (thème par défaut) : le bleu du PSG et de l'OL, l'or du Real, le rouge du PSG et de l'OL.
+   Le jaune = TOI (comme sur les schémas). Le vert ne reste que sur les terrains. */
+:root{
+  --bg:#0b1a4a; --bg-2:#0d1f55; --card:#13286a; --card-2:#1a3380; --line:#2b4594;
+  --fg:#f5f7ff; --muted:#b3c0e6; --chalk:#f6fff4;
+  --pitch:#1d6b43; --pitch-2:#1a6140;
+  --accent:#ffd23f; --accent-fg:#1f1800; --hot:#e4002b; --me:#ffd23f; --accent-2:#f2a900;
+  --done:#7a89b8; --break:#1b2f6e; --break-fg:#c3d3ff;
+  --team:#5aa2ff; --opp:#ff5c5c; --good:#4ade80; --bad:#ff6b6b; --tabbar:#08143c;
+  --display:"Big Shoulders Display","Arial Narrow",system-ui,sans-serif;
+  --body:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+[hidden]{display:none!important}
+#season{margin:0;width:100%}
+body{font-family:var(--body);font-size:16px;line-height:1.5;letter-spacing:-.005em;
+  background:
+    radial-gradient(110% 55% at 50% -14%,#ffd23f40,transparent 60%),
+    linear-gradient(118deg,transparent 0 58%,#e4002b4d 58% 63%,#ffffff26 63% 66%,#ffd23f40 66% 69%,transparent 69%),
+    radial-gradient(90% 60% at 0% 100%,#e4002b26,transparent 60%),
+    linear-gradient(180deg,var(--bg),#081440);
+  background-attachment:fixed}
+h1,h2,h3,.big{letter-spacing:.005em}
+
+/* Petites étiquettes : pas de capitales espacées, juste du gris discret */
+.lesson-head .eyebrow,.eyebrow-q,.next .lbl,.top .season,.chip,.date .m,.notes label,.form label,.cones-n small{
+  text-transform:none!important;letter-spacing:0!important}
+.lesson-head .eyebrow,.eyebrow-q{font-size:.85rem!important;font-weight:500!important;color:var(--muted)}
+
+/* Titres */
+.lesson-head h2{font-family:var(--display);font-size:2.6rem;font-weight:900;line-height:.95;text-wrap:balance}
+.box h3,.step h3,.sec-title,.phase h2{font-family:var(--display);font-weight:800;font-size:1.55rem;line-height:1.05}
+.coach-hero .hi{font-family:var(--display);font-size:1.8rem;font-weight:900}
+
+/* Surfaces : pas d'ombre grise, juste la pelouse un ton plus claire */
+.box,.lesson-card,.coach-hero,.player,.geste,.wu,.list{background:var(--card);border:1px solid var(--line)}
+.box{border-radius:20px}
+.lesson-card{border-radius:16px;transition:transform .15s ease,background .15s ease}
+.lesson-card:active{transform:scale(.98);background:var(--card-2)}
+.lesson-card .n{font-family:var(--display);font-weight:900;color:var(--accent)}
+.lesson-card.warm{background:linear-gradient(100deg,#ff7a2e2e,var(--card) 60%);border-color:#ff7a2e66}
+.coach-hero{border-radius:22px;background:linear-gradient(135deg,var(--card-2),var(--card))}
+.coach-hero .avatar{background:var(--accent);color:var(--accent-fg);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+
+/* Boutons : le jaune, c'est l'action */
+.btn{background:var(--accent);color:var(--accent-fg);font-weight:700;padding:11px 18px;border-radius:14px}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.6}
+.back{background:transparent;border-color:var(--line);color:var(--muted);font-weight:500}
+.pos-tabs{background:#0008;border:1px solid var(--line)}
+.pos-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:none}
+.filters button{background:transparent;border-color:var(--line)}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.q button{background:#0003;border-color:var(--line)}
+.q button.ok{background:#4ade8026;border-color:var(--good)}
+.q button.ko{background:#ff6b6b22;border-color:var(--bad)}
+.badge{background:#0004;border:1px dashed var(--line)}
+.badge.on{background:radial-gradient(circle at 35% 30%,#fff6,transparent 45%),linear-gradient(140deg,#ffe58a,#d99a1f);border:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 53%,transparent),0 0 18px color-mix(in srgb,var(--accent) 33%,transparent)}
+.win{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 25%,transparent),var(--card) 70%);border:1.5px solid var(--accent);border-radius:22px}
+.timer .t{font-family:var(--display);font-weight:900;color:var(--accent)}
+.player .ctrl button{background:transparent;border-color:var(--line)}
+.player .ctrl button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.player .prog i,.bar i,.defi .bar i{background:var(--accent)}
+.player .cap{font-weight:500}
+.defi.ok .bar i{background:var(--good)}
+.done-n{color:var(--accent)}
+.rec input,.form input,.form select,.notes input{background:#0004;border-color:var(--line)}
+.yt a{border-color:#ff4d4d!important;background:#ff4d4d14}
+.qpts{background:var(--accent);color:var(--accent-fg)}
+#toast{background:var(--accent)!important;color:var(--accent-fg)!important;border-radius:16px!important;box-shadow:0 10px 30px #0008,0 0 0 1px #0002!important}
+
+/* Barre d'onglets : icônes dessinées, le jaune pour l'onglet ouvert */
+.tabbar{background:color-mix(in srgb,var(--tabbar) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);gap:2px}
+.tabbar a{color:var(--muted);font-weight:500;font-size:.72rem;padding:6px 2px;border-radius:14px}
+.tabbar a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current="page"]{color:var(--accent);background:transparent}
+.tabbar a[aria-current="page"] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 53%,transparent))}
+
+/* Calendrier : le prochain plateau façon tableau d'affichage du stade */
+.next{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 40%,#000),color-mix(in srgb,var(--bg) 60%,#000));border:1px solid var(--line);border-radius:22px}
+.next::before{border-color:#ffffff1f}
+.next::after{border-color:#ffffff1f}
+.next .big{font-family:var(--display);font-weight:900;font-size:2.8rem;color:var(--fg)}
+.next .count{background:var(--accent);color:var(--accent-fg)}
+.row.is-next{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip.next-c{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chip.cup{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--fg)}
+.date .d{font-family:var(--display);font-weight:900}
+
+/* Carte de joueur holographique */
+.pcard{transform-style:preserve-3d;will-change:transform;transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 24px 50px #000a,0 0 0 1px #fff3 inset,0 0 60px var(--glow,color-mix(in srgb,var(--accent) 20%,transparent))}
+.pcard.gold{--glow:color-mix(in srgb,var(--accent) 33%,transparent)}
+.pcard.silver{--glow:#d8e3ee44}
+.pcard.bronze{--glow:#f0a36e44}
+.pcard.tilting{transition:transform .08s linear}
+.pcard .holo{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.55;
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,30%),#ffffffcc 0,#ffffff00 38%),
+    linear-gradient(115deg,transparent 20%,#ff8bd855 35%,#7cf3ff55 45%,#fff59b66 55%,transparent 70%);
+  background-size:100% 100%,250% 250%;background-position:center,var(--hx,50%) var(--hy,50%)}
+.pcard.bronze .holo{opacity:.35}
+.pc-name{font-family:var(--display);font-weight:900}
+.pc-ovr,.pc-pos,.pc-stats b{font-family:var(--display);font-weight:900}
+
+/* Transitions entre les écrans (seulement quand on touche quelque chose) */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){animation:vt-out .16s ease both}
+  ::view-transition-new(root){animation:vt-in .22s ease both}
+  @keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+  @keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+}
+@media (prefers-reduced-motion:reduce){.pcard,.lesson-card{transition:none}}
+
+.q .btn,.q button.btn{background:var(--accent);color:var(--accent-fg);border:0;font-weight:700;text-align:center}
+body:has(.levelup) #toast{opacity:0!important}
+
+.box a:not(.btn):not(.lesson-card),.lvl-tip a,.win a,.day a span{color:inherit}
+.box a:not(.btn):not(.lesson-card),.lvl-tip a{color:var(--accent)}
+
+/* ---------- Couleurs des clubs (choix dans « Ma carte ») ---------- */
+:root[data-club="psg"]{
+  --bg:#08163a; --bg-2:#0a1a43; --card:#0f2254; --card-2:#152c68; --line:#25407e;
+  --fg:#f4f7ff; --muted:#a9b8dc; --accent:#e4002b; --accent-2:#ff4d5e; --accent-fg:#ffffff; --tabbar:#061232; --done:#7383aa; color-scheme:dark}
+:root[data-club="psg"] body{background:radial-gradient(120% 60% at 50% -12%,#e4002b33,transparent 60%),repeating-linear-gradient(180deg,var(--bg) 0 140px,var(--bg-2) 140px 280px);background-attachment:fixed}
+:root[data-club="real"]{
+  --bg:#f3f4f7; --bg-2:#eceef3; --card:#ffffff; --card-2:#f6f2e4; --line:#dcdfe7;
+  --fg:#141821; --muted:#5a6172; --accent:#c99a1e; --accent-2:#e7c25a; --accent-fg:#1a1300; --tabbar:#ffffff; --done:#9aa0ad;
+  --break:#e9eef8; --break-fg:#33507f; color-scheme:light}
+:root[data-club="real"] body{background:radial-gradient(120% 60% at 50% -12%,#f1d98a66,transparent 60%),var(--bg)}
+:root[data-club="real"] .lesson-head h2,:root[data-club="real"] .h-hi{color:#0b1f4b}
+:root[data-club="real"] .q button,:root[data-club="real"] .badge,:root[data-club="real"] .rec input,:root[data-club="real"] .form input,:root[data-club="real"] .form select,
+:root[data-club="real"] .notes input,:root[data-club="real"] textarea,:root[data-club="real"] .xp-bar,:root[data-club="real"] .t-bar,:root[data-club="real"] .qz-prog,
+:root[data-club="real"] .chip-t,:root[data-club="real"] .c-stats div,:root[data-club="real"] .podium li,:root[data-club="real"] .o,:root[data-club="real"] .stk,:root[data-club="real"] .flame,:root[data-club="real"] .pos-tabs{background:#eef0f5}
+:root[data-club="real"] .stk.on{background:linear-gradient(150deg,#fff7d1,#f4d77a 45%,#e9b949)}
+:root[data-club="real"] .o.on,:root[data-club="real"] .chip-t.me{background:var(--accent)}
+:root[data-club="real"] .h-nudge{color:#8a4a12}
+:root[data-club="ol"]{
+  --bg:#0c1d4f; --bg-2:#0e2259; --card:#13296a; --card-2:#1a337d; --line:#2c4a96;
+  --fg:#ffffff; --muted:#b4c3ea; --accent:#ffffff; --accent-2:#dfe7ff; --accent-fg:#0c1d4f; --hot:#e2001a; --tabbar:#0a1842; --done:#7d8fc0; color-scheme:dark}
+:root[data-club="ol"] body{background:linear-gradient(180deg,transparent 0 46%,#e2001a14 46% 50%,#ffffff0d 50% 54%,transparent 54%),repeating-linear-gradient(180deg,var(--bg) 0 140px,var(--bg-2) 140px 280px);background-attachment:fixed}
+:root[data-club="ol"] .lesson-card .n,:root[data-club="ol"] .t-n,:root[data-club="ol"] .sess-h span{color:#ffffff}
+:root[data-club="ol"] .btn,:root[data-club="ol"] .qd{box-shadow:inset 0 -3px 0 #e2001a}
+
+:root[data-club="nuit"]{
+  --bg:#0b2e21; --bg-2:#0d3326; --card:#113d2c; --card-2:#164b37; --line:#235c45; --fg:#f3f8f1; --muted:#a9c7b6;
+  --hot:#ff7a2e; --accent-2:#ffb100; --done:#6f9283; --break:#163a4f; --break-fg:#a8d1f0; --tabbar:#08261a}
+:root[data-club="nuit"] body{background:radial-gradient(120% 60% at 50% -12%,#2f8a5c66,transparent 60%),repeating-linear-gradient(180deg,var(--bg) 0 140px,var(--bg-2) 140px 280px);background-attachment:fixed}
+
+:root[data-club="bayern"]{
+  --bg:#4a0715; --bg-2:#55091a; --card:#640d22; --card-2:#78122b; --line:#9a2440;
+  --fg:#ffffff; --muted:#f1bcc6; --accent:#ffffff; --accent-2:#ffd6de; --accent-fg:#b0001f; --hot:#0066b2; --tabbar:#3a0510; --done:#c48b97; color-scheme:dark}
+:root[data-club="bayern"] body{background:radial-gradient(110% 55% at 50% -14%,#ff3b5c40,transparent 60%),linear-gradient(118deg,transparent 0 60%,#0066b244 60% 64%,#ffffff1f 64% 67%,transparent 67%),linear-gradient(180deg,var(--bg),#330410);background-attachment:fixed}
+:root[data-club="bayern"] .lesson-card .n,:root[data-club="bayern"] .t-n,:root[data-club="bayern"] .sess-h span{color:#ffffff}
+:root[data-club="bayern"] .btn,:root[data-club="bayern"] .qd{box-shadow:inset 0 -3px 0 #0066b2}
+
+:root[data-club="barca"]{
+  --bg:#0a1f4f; --bg-2:#0c235a; --card:#122d6c; --card-2:#183882; --line:#2a4a99;
+  --fg:#ffffff; --muted:#b9c6ea; --accent:#edbb00; --accent-2:#ffd84d; --accent-fg:#1a1300; --hot:#c4004f; --tabbar:#071741; --done:#7f8fbf; color-scheme:dark}
+:root[data-club="barca"] body{background:radial-gradient(110% 55% at 50% -14%,#edbb0033,transparent 60%),repeating-linear-gradient(90deg,transparent 0 70px,#a5004424 70px 140px),linear-gradient(180deg,var(--bg),#06143a);background-attachment:fixed}
+
+:root[data-club="fcrn"]{
+  --bg:#101010; --bg-2:#161616; --card:#1e1e1e; --card-2:#282828; --line:#3a3a3a;
+  --fg:#ffffff; --muted:#bdbdbd; --accent:#ffffff; --accent-2:#e6e6e6; --accent-fg:#000000; --hot:#ff5c5c; --tabbar:#0a0a0a; --done:#8a8a8a; --break:#262626; --break-fg:#e0e0e0; color-scheme:dark}
+:root[data-club="fcrn"] body{background:repeating-linear-gradient(90deg,transparent 0 60px,#ffffff0d 60px 120px),linear-gradient(180deg,var(--bg),#050505);background-attachment:fixed}
+:root[data-club="fcrn"] .lesson-card .n,:root[data-club="fcrn"] .t-n,:root[data-club="fcrn"] .sess-h span{color:#ffffff}
+
+/* ---------- Le logo de son club (FCRN) en fond d'écran, derrière tout le contenu ---------- */
+body{position:relative;z-index:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(fcrn.png) center 50%/min(82vw,400px) auto no-repeat;opacity:.24}
+:root[data-club="real"] body::before{opacity:.16}
+:root[data-club="fcrn"] body::before{opacity:.32}
+:root[data-fond="off"] body::before{display:none}
+@media print{body::before{display:none}}
+
+/* v1.8 : exercices à la maison */
+.maison-box{background:linear-gradient(160deg,#3b2a8a33,var(--card) 65%);border-color:#7b6cff66}
+.maison-tip{font-size:.85em;opacity:.85;margin:.3em 0}
+.maison-tip a{font-weight:700}

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Foot U11">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1a4a">
+<link rel="apple-touch-icon" href="apple-touch-icon-fcrn.png">
+<link rel="icon" href="icon-fcrn-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<title>Foot U11</title>
+<script>try{var c=JSON.parse(localStorage.getItem("app-club")||"null");if(c)document.documentElement.dataset.club=c;if(localStorage.getItem("fond-fcrn")==="false")document.documentElement.dataset.fond="off"}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : une colonne façon feuille de match — carte « prochain plateau » sur fond de pelouse, puis la saison phase par phase */
+:root{
+  --bg:#f3f6f1; --card:#ffffff; --fg:#14231a; --muted:#5d6e62; --line:#d9e2da;
+  --pitch:#1f7a3f; --pitch-2:#196633; --chalk:#ffffff; --accent:#f2b705; --accent-fg:#2a2000;
+  --done:#9aa89e; --break:#e8eef8; --break-fg:#3d5a8a;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,.big{font-family:var(--display);text-wrap:balance;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top h1{font-size:2rem;font-weight:800;letter-spacing:.01em}
+.top .season{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+
+/* Carte prochain plateau : pelouse rayée + lignes de craie */
+.next{position:relative;overflow:hidden;border-radius:18px;color:var(--chalk);padding:22px 20px 20px;
+  background:repeating-linear-gradient(90deg,var(--pitch) 0 48px,var(--pitch-2) 48px 96px)}
+.next::before{content:"";position:absolute;inset:10px;border:2px solid color-mix(in srgb,var(--chalk) 45%,transparent);border-radius:10px;pointer-events:none}
+.next::after{content:"";position:absolute;width:120px;height:120px;right:-60px;top:50%;transform:translateY(-50%);
+  border:2px solid color-mix(in srgb,var(--chalk) 45%,transparent);border-radius:50%;pointer-events:none}
+.next .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;opacity:.9;font-weight:600}
+.next .big{font-size:2.6rem;font-weight:800;line-height:1;margin-top:6px}
+.next .sub{margin-top:6px;font-weight:500}
+.next .count{display:inline-flex;align-items:baseline;gap:6px;margin-top:14px;background:var(--accent);color:var(--accent-fg);
+  padding:6px 12px;border-radius:999px;font-weight:600}
+.next .count b{font-family:var(--display);font-size:1.5rem;font-weight:800}
+.next>*{position:relative}
+
+.progress{display:flex;flex-direction:column;gap:8px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pitch)}
+.progress p{margin:0;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:.9rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--fg);
+  padding:7px 14px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.phase{display:flex;flex-direction:column;gap:8px}
+.phase h2{font-size:1.35rem;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.phase h2 small{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--muted)}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.row{border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row summary{list-style:none;display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer}
+.row summary::-webkit-details-marker{display:none}
+.date{text-align:center;line-height:1}
+.date .d{font-family:var(--display);font-size:1.7rem;font-weight:800}
+.date .m{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.what{min-width:0}
+.what strong{display:block;font-weight:600}
+.what span{font-size:.85rem;color:var(--muted)}
+.chip{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.cup{border-color:var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.chip.next-c{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.row.done .date .d,.row.done .what strong{color:var(--done)}
+.row.done .what strong{text-decoration:line-through;text-decoration-thickness:1px}
+.row.is-next{background:color-mix(in srgb,var(--pitch) 9%,transparent)}
+.notes{padding:0 14px 14px 84px;display:grid;gap:8px}
+.notes label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:grid;gap:4px}
+.notes input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.has-note{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.break{display:flex;gap:10px;align-items:center;background:var(--break);color:var(--break-fg);border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:500}
+.break b{font-family:var(--display);font-size:1.05rem;letter-spacing:.02em}
+
+.help{border:1px dashed var(--line);border-radius:14px;padding:14px 16px;font-size:.92rem;display:grid;gap:6px}
+.help h2{font-size:1.15rem}
+.help p{margin:0;color:var(--muted)}
+.foot{font-size:.8rem;color:var(--muted);text-align:center}
+@media (max-width:380px){.notes{padding-left:14px}.next .big{font-size:2.2rem}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
+</style>
+<link rel="stylesheet" href="coach.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="home.css">
+<style>.sync-line{margin:0;font-size:.78rem;color:var(--muted);text-align:center}</style>
+</head><body>
+<div id="tab-home" class="wrap" hidden></div>
+<div id="tab-cal" hidden>
+<div class="wrap">
+  <header class="top">
+    <h1>Mes plateaux U11</h1>
+    <span class="season">Saison 2026-2027</span>
+  </header>
+
+  <section class="next" id="next" aria-live="polite"></section>
+
+  <p id="sync-line" class="sync-line"></p>
+  <a class="carnet-c tell" href="#stats"><span aria-hidden="true">📊</span><div><strong>Mes stats de match</strong><small>Mes buts, passes, dribbles, les résultats de FCRN 3 et mes trophées</small></div><i aria-hidden="true">›</i></a>
+  <a class="carnet-c" href="#carnet"><span aria-hidden="true">📒</span><div><strong>Mon carnet de match</strong><small>Objectifs avant le plateau, bilan après</small></div><i aria-hidden="true">›</i></a>
+  <a class="carnet-c" href="#adversaires"><span aria-hidden="true">🛡️</span><div><strong>Mes adversaires</strong><small>Toutes les équipes : logo, commune, stade, mes résultats</small></div><i aria-hidden="true">›</i></a>
+  <a class="carnet-c" href="https://epreuves.fff.fr/animation-loisir/cdg/99/club/127583/epreuve/9875" target="_blank" rel="noopener"><span aria-hidden="true">🗓️</span><div><strong>Calendrier officiel FFF</strong><small>FCRN 3 : horaires, lieux et adversaires à jour</small></div><i aria-hidden="true">↗</i></a>
+  <section class="progress">
+    <div class="bar"><i id="barFill" style="width:0"></i></div>
+    <p id="progressTxt"></p>
+  </section>
+
+  <nav class="filters" aria-label="Filtrer">
+    <button id="f-upcoming" data-f="upcoming" aria-pressed="true">À venir</button>
+    <button id="f-all" data-f="all" aria-pressed="false">Toute la saison</button>
+  </nav>
+
+  <main id="season" class="wrap" style="gap:22px"></main>
+
+  <section class="help">
+    <h2>L'avoir sur le téléphone</h2>
+    <p><b>iPhone :</b> ouvrir ce lien dans Safari → bouton Partager → « Sur l'écran d'accueil ».</p>
+    <p><b>Android :</b> ouvrir dans Chrome → menu ⋮ → « Ajouter à l'écran d'accueil ».</p>
+    <p>Touche un plateau pour noter le lieu, l'heure de convocation et les scores. Une fois les deux téléphones reliés, les résultats et les stats passent tout seuls de l'un à l'autre.</p>
+  </section>
+
+  <p class="foot">Source : District de l'Eure, calendrier général V4 du 9 octobre 2026. Les dates peuvent changer en cas d'intempéries : vérifier la convocation du club.</p>
+</div>
+
+<div id="tab-carnet" class="wrap" hidden></div>
+</div>
+<div id="tab-coach" class="wrap" hidden></div>
+<div id="tab-jardin" class="wrap" hidden></div>
+<div id="tab-carte" class="wrap" hidden></div>
+<div id="tab-adv" class="wrap" hidden></div>
+<nav class="tabbar" aria-label="Menu">
+  <a href="#accueil" id="tab-a-home"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/></svg>Accueil</a>
+  <a href="#calendrier" id="tab-a-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>Matchs</a>
+  <a href="#adversaires" id="tab-a-adv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Équipes</a>
+  <a href="#coach" id="tab-a-coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 6 0 0 1 16 0"/><path d="M2.5 15h19"/><path d="M12 9V7"/><path d="M8 15c0-3 1.8-5.5 4-6"/></svg>Coach</a>
+  <a href="#jardin" id="tab-a-jardin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5.5 15h-11z"/><path d="M8.2 13.2h7.6"/><path d="M4 20.5h16"/></svg>Jardin</a>
+  <a href="#carte" id="tab-a-carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v14l-6 4-6-4z"/><path d="M9 8h2M9 11h6M9 14h6"/></svg>Ma carte</a>
+</nav>
+<script src="cle.js"></script>
+<script src="sync.js"></script>
+<script src="coach.js"></script>
+<script src="jardin.js"></script>
+<script src="bonhomme.js"></script>
+<script src="extras.js"></script>
+<script src="plus.js"></script>
+<script src="duels.js"></script>
+<script src="clubs.js"></script>
+<script src="ronaldinho.js"></script>
+<script src="quiz.js"></script>
+<script src="carnet.js"></script>
+<script src="stats.js"></script>
+<script src="programme.js"></script>
+<script src="album.js"></script>
+<script src="famille.js"></script>
+<script src="home.js"></script>
+<script>
+const PHASES=[
+  {id:1,name:"Phase 1",when:"Septembre – octobre"},
+  {id:2,name:"Phase 2",when:"Novembre – décembre"},
+  {id:3,name:"Phase 3",when:"Janvier – février"},
+  {id:4,name:"Phase 4",when:"Mars – juin"},
+];
+// Week-ends U11 « Foot à 8 – Plateaux » relevés dans le calendrier du district
+const EVENTS=[
+  ["2026-09-12",1,"rf","Rentrée du Foot"],
+  ["2026-09-19",1,"p","Plateau 1"],["2026-09-26",1,"p","Plateau 2"],["2026-10-03",1,"p","Plateau 3"],
+  ["2026-10-10",1,"cup","Journée de coupe 1"],
+  ["2026-11-07",2,"p","Plateau 1"],["2026-11-14",2,"p","Plateau 2"],["2026-11-21",2,"p","Plateau 3"],
+  ["2026-11-28",2,"p","Plateau 4"],["2026-12-05",2,"p","Plateau 5"],["2026-12-12",2,"p","Plateau 6"],
+  ["2027-01-09",3,"p","Plateau 1"],["2027-01-16",3,"p","Plateau 2"],["2027-01-23",3,"p","Plateau 3"],
+  ["2027-01-30",3,"p","Plateau 4"],["2027-02-06",3,"p","Plateau 5"],["2027-02-13",3,"cup","Journée de coupe 3"],
+  ["2027-03-13",4,"p","Plateau 1"],["2027-03-20",4,"p","Plateau 2"],["2027-03-27",4,"p","Plateau 3"],
+  ["2027-04-03",4,"p","Plateau 4"],["2027-04-10",4,"cup","Journée de coupe 4"],
+  ["2027-05-22",4,"p","Plateau 5"],["2027-05-29",4,"p","Plateau 6"],["2027-06-05",4,"p","Plateau 7"],
+  ["2027-06-12",4,"cup","Journée de coupe 5"],
+].map(([d,ph,k,t])=>({d,ph,k,t}));
+// Plateaux officiels de FCRN 3 (site FFF, épreuve 9875, relevés le 07/11/2026)
+// Clubs : logo = logos/<n° d'affiliation>.jpg, commune = siège déclaré à la FFF
+const CLUBS={
+  fcrn:{n:"FC Roumois Nord",v:"Bourg-Achard",id:"553136",col:"Blanc et noir"},
+  harcourt:{n:"FC Harcourt",v:"Harcourt",id:"528209",col:"Bleu"},
+  epaignes:{n:"AS Épaignes",v:"Épaignes",id:"546504",col:"Jaune et noir"},
+  oison:{n:"ES Vallée de l'Oison",v:"Le Thuit-Signol",id:"547422",col:"Bleu"},
+  belair:{n:"FCI Le Bel Air",v:"Trouville-la-Haule",id:"548686",col:"Bleu, blanc, noir"},
+  faroumois:{n:"FA du Roumois",v:"Saint-Ouen-du-Tilleul",id:"523717",col:"Vert et noir"},
+  cocfct:{n:"Groupement C.O.C.F.C.T.",v:"Conteville",id:"565193",col:"Orange et bleu"},
+  risle:{n:"FC Val de Risle",v:"Montfort-sur-Risle",id:"549396",col:"Jaune et rouge"},
+  cormeilles:{n:"US Cormeilles-Lieurey",v:"Cormeilles",id:"550717",col:"Blanc et bleu"},
+};
+const STADE={
+  harcourt:{stade:"Stade Robert Charron",adr:"Rue du Stade, 27800 Harcourt",ville:"Harcourt"},
+  oison:{stade:"Stade intercommunal 2",adr:"Chemin des Forrières, 27370 Saint-Pierre-des-Fleurs",ville:"Saint-Pierre-des-Fleurs"},
+  fcrn:{stade:"Stade Pierre Dannetot 2",adr:"Rue Marie Lambert, terrain annexe B, 27310 Bourg-Achard",ville:"Bourg-Achard"},
+  cocfct:{stade:"Stade Jean-Yves Leprat",adr:"Chemin de la Fière, 27500 Toutainville",ville:"Toutainville"},
+};
+const FFF={
+  "2026-11-07":{h:"10h15",org:"harcourt",vs:[["harcourt",1],["epaignes",1],["oison",2]]},
+  "2026-11-14":{h:"10h15",org:"oison",vs:[["oison",3],["harcourt",1],["belair",3]]},
+  "2026-11-21":{h:"10h15",org:"fcrn",vs:[["epaignes",1],["faroumois",2],["cocfct",1]]},
+  "2026-11-28":{h:"10h15",org:"cocfct",vs:[["cocfct",1],["harcourt",1],["risle",2]]},
+  "2026-12-05":{h:"10h15",org:"fcrn",vs:[["fcrn",4],["faroumois",2],["risle",2]]},
+  "2026-12-12":{h:"10h15",org:"oison",vs:[["oison",2],["belair",2],["cormeilles",2]]},
+};
+for(const f of Object.values(FFF)) Object.assign(f,STADE[f.org],{dom:f.org==="fcrn"});
+EVENTS.forEach(e=>{const f=FFF[e.d];if(f){e.fff=f;e.ville=f.ville}});
+const mapsURL=f=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.stade+", "+f.adr);
+const logo=k=>`<img class="clogo" src="logos/${CLUBS[k].id}.jpg" alt="" loading="lazy">`;
+const vsTxt=f=>f.vs.map(([k,n])=>CLUBS[k].n+" "+n).join(", ");
+const vsHTML=f=>`<ul class="vs">${f.vs.map(([k,n])=>`<li>${logo(k)}<span><b>${esc(CLUBS[k].n)} ${n}</b><small>${esc(CLUBS[k].v)}</small></span></li>`).join("")}</ul>`;
+const CONVOC="9h30";
+const defLieu=e=>e.fff?e.fff.stade+", "+e.fff.ville:"";
+const lieuOf=(e,note)=>note.lieu||defLieu(e);
+const heureOf=(e,note)=>note.heure||(e.fff?CONVOC:"");
+// Scores match par match : note.sc = {"harcourt-1":["2","1"], ...} (FCRN 3 d'abord)
+const bilan=note=>{let v=0,n=0,d=0,bp=0,bc=0;for(let [a,b] of Object.values(note.sc||{})){if(a===""||b===""||a==null||b==null)continue;a=+a;b=+b;bp+=a;bc+=b;a>b?v++:a<b?d++:n++}
+  const j=v+n+d;return j?{v,n,d,bp,bc,txt:[v&&v+" victoire"+(v>1?"s":""),n&&n+" nul"+(n>1?"s":""),d&&d+" défaite"+(d>1?"s":"")].filter(Boolean).join(", ")}:null};
+const scoresHTML=(e,note)=>e.fff?`<div class="scores"><p class="fff-k">Mes scores (FCRN 3 – adversaire)</p>${e.fff.vs.map(([k,n])=>{const id=k+"-"+n,v=(note.sc||{})[id]||["",""];
+  const r=v[0]!==""&&v[1]!==""?(+v[0]>+v[1]?"win":+v[0]<+v[1]?"loss":"draw"):"";
+  return `<div class="sc-row ${r}"><span class="sc-t">FCRN 3</span><input data-k="sc" data-i="${id}" data-s="0" value="${esc(v[0])}" inputmode="numeric" maxlength="2" aria-label="Buts FCRN 3 contre ${esc(CLUBS[k].n)} ${n}"><b>–</b><input data-k="sc" data-i="${id}" data-s="1" value="${esc(v[1])}" inputmode="numeric" maxlength="2" aria-label="Buts ${esc(CLUBS[k].n)} ${n}"><span class="sc-o">${logo(k)}${esc(CLUBS[k].n)} ${n}</span></div>`}).join("")}
+  <p class="sc-bilan">${(b=>b?`Bilan : <b>${b.txt}</b> · ${b.bp} but${b.bp>1?"s":""} marqué${b.bp>1?"s":""}, ${b.bc} encaissé${b.bc>1?"s":""}`:"Écris les buts après chaque match.")(bilan(note))}</p></div>`:"";
+const fffHTML=f=>f?`<div class="fff">
+  <p class="fff-h">🕘 <b>${f.h}</b> · ${f.dom?"🏠 À la maison":"🚗 Chez "+esc(CLUBS[f.org].n)}</p>
+  <p class="fff-s">${logo(f.org)}<span><b>${esc(f.stade)}</b><br><a href="${mapsURL(f)}" target="_blank" rel="noopener">📍 ${esc(f.adr)} ›</a></span></p>
+  <p class="fff-k">Les équipes contre FCRN 3</p>${vsHTML(f)}</div>`:"";
+// Vacances scolaires (cases grisées du calendrier) : placées après la date indiquée
+const BREAKS=[
+  {after:"2026-10-10",t:"Vacances de la Toussaint",s:"du 17 oct. au 1er nov."},
+  {after:"2026-12-12",t:"Vacances de Noël",s:"du 19 déc. au 3 janv."},
+  {after:"2027-02-13",t:"Vacances d'hiver",s:"du 20 fév. au 7 mars"},
+  {after:"2027-04-10",t:"Vacances de printemps + ponts de mai",s:"du 17 avril au 16 mai"},
+];
+const MOIS=["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const MOIS_L=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+// Un week-end est « passé » à partir du lundi qui suit le samedi
+const isDone=e=>{const mon=parse(e.d);mon.setDate(mon.getDate()+2);return today>mon};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let filter=store.get("u11-filter")||"upcoming";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wkLabel=e=>{const s=parse(e.d),d=new Date(s);d.setDate(d.getDate()+1);
+  return `Week-end du ${s.getDate()}-${d.getDate()} ${MOIS_L[s.getMonth()]}`};
+const kindLabel=k=>k==="cup"?"Coupe":k==="rf"?"Fête":"Plateau";
+
+function renderNext(){
+  const n=EVENTS.find(e=>!isDone(e)), el=document.getElementById("next");
+  if(!n){el.innerHTML=`<div class="lbl">Saison terminée</div><div class="big">Bravo champion !</div><div class="sub">Rendez-vous en août pour la nouvelle saison.</div>`;return}
+  const days=Math.round((parse(n.d)-today)/864e5);
+  const s=parse(n.d);
+  const cnt=days<=0?`<b>C'est ce week-end !</b>`:days===1?`<b>Demain</b>`:`dans <b>${days}</b> jours`;
+  const note=store.get("u11-"+n.d)||{};
+  const F=n.fff||{};
+  const H=heureOf(n,note);
+  const extra=[H&&"🕘 Convocation "+esc(H)+(F.h?" (début "+F.h+")":""),(note.lieu||F.ville)&&"📍 "+esc(note.lieu||F.ville)].filter(Boolean).join(" · ");
+  el.innerHTML=`<div class="lbl">Prochain rendez-vous · ${PHASES[n.ph-1].name}</div>
+    <div class="big">${n.t}</div>
+    <div class="sub">Samedi ${s.getDate()} ${MOIS_L[s.getMonth()]} ${s.getFullYear()}${extra?"<br>"+extra:""}</div>
+    <div class="count">${cnt}</div>${F.vs?fffHTML(F):""}`;
+  if(window.Plus) Plus.meteo(n,el);
+}
+function renderProgress(){
+  const done=EVENTS.filter(isDone).length;
+  document.getElementById("barFill").style.width=(done/EVENTS.length*100)+"%";
+  document.getElementById("progressTxt").textContent=`${done} rendez-vous joués sur ${EVENTS.length} · ${EVENTS.length-done} à venir`;
+}
+function rowHTML(e,isNext){
+  const s=parse(e.d), done=isDone(e), note=store.get("u11-"+e.d)||{};
+  const has=note.score||bilan(note);
+  const chip=isNext?`<span class="chip next-c">Prochain</span>`:`<span class="chip ${e.k==="cup"?"cup":""}">${kindLabel(e.k)}</span>`;
+  const sub=[e.fff?`${e.fff.h} · ${e.fff.dom?"🏠 Bourg-Achard":esc(e.fff.ville)}`:wkLabel(e),(b=>b&&`${b.v}V ${b.n}N ${b.d}D`)(bilan(note)),note.score&&esc(note.score)].filter(Boolean).join(" · ");
+  return `<details class="row ${done?"done":""} ${isNext?"is-next":""}" data-d="${e.d}"${isNext&&e.fff&&Math.round((parse(e.d)-today)/864e5)<=0?" open":""}>
+    <summary>
+      <div class="date"><div class="d">${s.getDate()}</div><div class="m">${MOIS[s.getMonth()]}</div></div>
+      <div class="what"><strong>${e.t}${has?'<span class="has-note" title="Infos notées"></span>':""}</strong><span>${sub}</span></div>
+      ${chip}
+    </summary>
+    ${fffHTML(e.fff)}${scoresHTML(e,note)}<div class="notes">
+      <label for="lieu-${e.d}">Lieu<input id="lieu-${e.d}" data-k="lieu" value="${esc(lieuOf(e,note))}" placeholder="ex. stade de ..."></label>
+      <label for="heure-${e.d}">Convocation<input id="heure-${e.d}" data-k="heure" value="${esc(heureOf(e,note))}" placeholder="ex. 9h30"></label>
+      <label for="score-${e.d}">Souvenir<input id="score-${e.d}" data-k="score" value="${esc(note.score)}" placeholder="ex. j'ai marqué 1 but !"></label>
+    </div>
+  </details>`;
+}
+function renderSeason(){
+  const nextE=EVENTS.find(e=>!isDone(e));
+  const root=document.getElementById("season");
+  let html="";
+  for(const p of PHASES){
+    let evs=EVENTS.filter(e=>e.ph===p.id);
+    const total=evs.length;
+    if(filter==="upcoming") evs=evs.filter(e=>!isDone(e));
+    if(!evs.length) continue;
+    html+=`<section class="phase"><h2>${p.name}<small>${p.when} · ${total} dates</small></h2><div class="list">${evs.map(e=>rowHTML(e,e===nextE)).join("")}</div></section>`;
+    const last=EVENTS.filter(e=>e.ph===p.id).at(-1);
+    const br=BREAKS.find(b=>b.after===last.d);
+    if(br) html+=`<div class="break"><b>Pause</b> ${br.t}, ${br.s}</div>`;
+  }
+  root.innerHTML=html||`<p>Plus aucun plateau cette saison.</p>`;
+}
+function renderAll(){renderNext();renderProgress();renderSeason();
+  document.querySelectorAll(".filters button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter))}
+
+document.querySelector(".filters").addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b) return;
+  filter=b.dataset.f; store.set("u11-filter",filter); renderAll();
+});
+document.getElementById("season").addEventListener("change",ev=>{
+  const inp=ev.target.closest("input"); if(!inp) return;
+  const d=inp.closest(".row").dataset.d, key="u11-"+d, note=store.get(key)||{};
+  if(inp.dataset.k==="sc"){
+    const v=inp.value.replace(/\D/g,"").slice(0,2);inp.value=v;
+    note.sc=note.sc||{};const cur=note.sc[inp.dataset.i]||["",""];cur[+inp.dataset.s]=v;note.sc[inp.dataset.i]=cur;store.set(key,note);
+    const row=inp.closest(".row"),ev2=EVENTS.find(x=>x.d===d);
+    row.querySelector(".scores").outerHTML=scoresHTML(ev2,note);
+    const sp=row.querySelector(".what span");const b=bilan(note);
+    sp.textContent=[`${ev2.fff.h} · ${ev2.fff.dom?"🏠 Bourg-Achard":ev2.fff.ville}`,b&&`${b.v}V ${b.n}N ${b.d}D`,note.score].filter(Boolean).join(" · ");
+    renderNext();return;
+  }
+  note[inp.dataset.k]=inp.value.trim(); store.set(key,note);
+  renderNext();
+  const row=inp.closest(".row"), strong=row.querySelector(".what strong");
+  if((note.score||bilan(note))&&!strong.querySelector(".has-note")) strong.insertAdjacentHTML("beforeend",'<span class="has-note"></span>');
+});
+renderAll();
+
+// Page « Mes adversaires » : un bloc par club rencontré
+function renderAdversaires(root){
+  const by={};
+  for(const e of EVENTS){ if(!e.fff) continue; const note=store.get("u11-"+e.d)||{};
+    for(const [k,n] of e.fff.vs){ const c=by[k]=by[k]||{k,m:[]}; const sc=(note.sc||{})[k+"-"+n]; c.m.push({e,n,sc:sc&&sc[0]!==""&&sc[1]!==""?sc:null}); } }
+  let V=0,N=0,D=0;
+  const res=sc=>{if(!sc)return "";const a=+sc[0],b=+sc[1];a>b?V++:a<b?D++:N++;return a>b?"win":a<b?"loss":"draw"};
+  const clubs=Object.values(by).sort((a,b)=>a.m[0].e.d.localeCompare(b.m[0].e.d)||CLUBS[a.k].n.localeCompare(CLUBS[b.k].n));
+  const cards=clubs.map(c=>{const C=CLUBS[c.k],st=STADE[c.k];
+    const lines=c.m.map(({e,n,sc})=>{const d=parse(e.d),r=res(sc);
+      return `<li class="${r}"><span class="ad-d">${d.getDate()} ${MOIS[d.getMonth()]}</span><span>${esc(C.n)} ${n} · ${e.fff.dom?"🏠 à la maison":"à "+esc(e.fff.ville)}</span><b>${sc?`${sc[0]} – ${sc[1]}`:isDone(e)?"?":"à jouer"}</b></li>`}).join("");
+    return `<section class="box ad-card"><div class="ad-h"><img class="clogo big" src="logos/${C.id}.jpg" alt=""><div><h3>${esc(C.n)}</h3><p>📍 ${esc(C.v)}${C.col?` · 🎨 ${esc(C.col)}`:""}</p>${st?`<p><a href="${mapsURL(st)}" target="_blank" rel="noopener">🏟️ ${esc(st.stade)}, ${esc(st.ville)} ›</a></p>`:""}</div></div>
+      <ul class="ad-m">${lines}</ul></section>`}).join("");
+  const J=V+N+D;
+  root.innerHTML=`<h1 class="ad-title">Mes adversaires</h1>
+    <p class="ad-sub">FCRN 3 · Phase 2 · ${clubs.length} clubs, ${clubs.reduce((t,c)=>t+c.m.length,0)} matchs prévus${J?` · <b>${V}V ${N}N ${D}D</b>`:""}</p>
+    ${cards}
+    <p class="ad-sub">Les phases suivantes seront ajoutées quand le district les publiera.</p>`;
+}
+// Navigation entre les onglets (#calendrier, #coach, #lecon-N)
+function route(){
+  const h=location.hash.slice(1);
+  if(!h||h==="accueil"){showTab("home");Home.renderHome(document.getElementById("tab-home"));return}
+  const tab=h==="coach"||h==="regles"||h==="gestes"||h==="situations"||h==="duels"||h==="duels-quiz"||h.startsWith("quiz")||h==="records"||h==="modeles"||h==="ronaldinho"||h.startsWith("r10-")||h.startsWith("lecon-")||h.startsWith("geste-")||h.startsWith("duel-")?"coach":h==="jardin"||h==="echauffement"||h==="dribble"||h==="programme"||h==="tests"||h.startsWith("test-")||h.startsWith("exo-")?"jardin":h==="carte"||h==="album"||h==="saison"||h==="parent"?"carte":h==="adversaires"?"adv":"cal";
+  showTab(tab);
+  const root=document.getElementById("tab-"+tab);
+  if(tab==="coach"){ if(h==="records") Famille.renderRecords(root); else if(h==="modeles") Clubs.renderModeles(root); else if(h==="ronaldinho") Ronaldinho.renderHome(root); else if(h.startsWith("r10-")) Ronaldinho.renderFiche(root,h.slice(4)); else if(h.startsWith("quiz")) Quiz.route(root,h); else if(h==="regles") Extras.renderRules(root); else if(h==="duels") Duels.renderHome(root); else if(h==="duels-quiz") Duels.renderQuiz(root); else if(h.startsWith("duel-")) Duels.renderFiche(root,h.slice(5)); else if(h==="gestes") Plus.renderGestes(root); else if(h.startsWith("geste-")) Plus.renderGeste(root,h.slice(6)); else if(h==="situations") Plus.renderSituations(root); else if(h.startsWith("lecon-")) Coach.renderLesson(root,+h.slice(6)); else Coach.renderCoachHome(root); }
+  if(tab==="jardin"){ if(h==="echauffement") Extras.renderWarmup(root); else if(h==="dribble") Duels.renderParcours(root); else if(h==="programme") Programme.render(root); else if(h==="tests") Programme.renderTests(root); else if(h.startsWith("test-")) Programme.renderTest(root,h.slice(5)); else if(h.startsWith("exo-")) Jardin.renderDrill(root,h.slice(4)); else Jardin.renderJardinHome(root); }
+  if(tab==="carte"){ if(h==="album") Album.renderAlbum(root); else if(h==="saison") Album.renderSaison(root); else if(h==="parent") Famille.renderParent(root); else { Jardin.renderCarte(root); Home.tilt(root.querySelector(".pcard")); } }
+  if(/^(geste|duel|exo|r10)-/.test(h)) Famille.attachFilm(root,h);
+  if(tab==="adv") renderAdversaires(root);
+  if(tab==="cal"){ const c=document.getElementById("tab-carnet"); if(h.startsWith("carnet")||h.startsWith("stats")){ document.querySelector("#tab-cal>.wrap").hidden=true; c.hidden=false; if(h==="carnet") Carnet.renderList(c); else if(h==="stats") Stats.render(c); else if(h.startsWith("stats-")) Stats.renderPlateau(c,h.slice(6)); else Carnet.renderMatch(c,h.slice(7)); } else { document.querySelector("#tab-cal>.wrap").hidden=false; c.hidden=true; renderAll(); const sl=document.getElementById("sync-line"); if(sl&&window.Sync) sl.innerHTML=Sync.line(); } }
+  window.scrollTo(0,0);
+}
+function showTab(tab){
+  for(const t of ["home","cal","adv","coach","jardin","carte"]){
+    document.getElementById("tab-"+t).hidden=t!==tab;
+    const a=document.getElementById("tab-a-"+t); if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  }
+  window.scrollTo(0,0);
+}
+// petit fondu entre les écrans quand le navigateur sait le faire
+addEventListener("hashchange",()=>{Home.hook(); if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(route); else route()});
+Home.hook(); route();
+</script>
+</body></html>
