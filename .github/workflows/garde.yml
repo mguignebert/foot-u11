@@ -1,0 +1,21 @@
+# Range les résultats partagés toutes les heures : lit les messages chiffrés des 12 dernières heures sur ntfy.sh,
+# les ajoute à donnees.enc (chiffré, illisible sans la clé), et publie si quelque chose a changé.
+name: Garde les résultats
+on:
+  schedule: [{ cron: "23 * * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/garde.mjs
+        env: { FOOT_CLE: "${{ secrets.FOOT_CLE }}" }
+      - run: |
+          git config user.name "garde-resultats"; git config user.email "actions@users.noreply.github.com"
+          git add donnees.enc
+          git diff --cached --quiet || (git commit -m "Range les résultats" && git push)

@@ -1,6 +1,6 @@
 /* Mode hors ligne : on prend la version en ligne si possible (pour avoir les mises à jour),
    sinon celle gardée sur le téléphone. */
-const CACHE="foot-u11-v24";
+const CACHE="foot-u11-v25";
 const FILES=["./","index.html","coach.js","coach.css","jardin.js","bonhomme.js","extras.js","plus.js","duels.js","home.js","quiz.js","clubs.js","ronaldinho.js","carnet.js","stats.js","sync.js","programme.js","album.js","famille.js","theme.css","home.css",
   "manifest.webmanifest","apple-touch-icon-fcrn.png","icon-fcrn-192.png","icon-fcrn-512.png","fcrn.png"];
 
@@ -15,6 +15,7 @@ self.addEventListener("fetch",e=>{
   const u=new URL(r.url);
   const same=u.origin===location.origin,font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if(!same&&!font)return; // la météo passe directement par internet
+  if(u.pathname.endsWith("donnees.enc"))return; // les résultats partagés : toujours frais
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
     const cached=await c.match(r,{ignoreSearch:true})||(r.mode==="navigate"?await c.match("./"):undefined);
