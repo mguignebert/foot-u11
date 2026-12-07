@@ -9,7 +9,10 @@ const topic = "fu11-" + [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, 
 const dec = async x => { const b = unb(x.trim()); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, aes, b.subarray(12)))); };
 const enc = async o => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify(o)))); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64u(out); };
 let base = { v: 1, d: {} };
-if (existsSync("donnees.enc") && readFileSync("donnees.enc", "utf8").trim()) base = await dec(readFileSync("donnees.enc", "utf8"));
+let lisible = true;
+if (existsSync("donnees.enc") && readFileSync("donnees.enc", "utf8").trim()) {
+  try { base = await dec(readFileSync("donnees.enc", "utf8")); } catch { lisible = false; console.log("donnees.enc illisible (clé changée) : on repart de zéro"); }
+}
 let n = 0;
 const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
 for (const l of (await r.text()).split("\n")) {
@@ -18,4 +21,4 @@ for (const l of (await r.text()).split("\n")) {
   for (const [k, e] of Object.entries(x.d || {})) if (RE.test(k) && e && (!base.d[k] || e.t > base.d[k].t)) { base.d[k] = e; n++; }
 }
 console.log(n, "changement(s),", Object.keys(base.d).length, "clés en tout");
-if (n || !existsSync("donnees.enc")) writeFileSync("donnees.enc", (await enc(base)) + "\n");
+if (n || !lisible || !existsSync("donnees.enc")) writeFileSync("donnees.enc", (await enc(base)) + "\n");
